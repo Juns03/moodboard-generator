@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mood Board Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #FFF0F5;
+    --accent: #bc8f8f;
+    --btn: #8B6969;
+    --btn-hover: #7a5c5c;
+    --card-bg: rgba(255,240,245,0.72);
+    --input-bg: #1e000c;
+    --text-dark: #3a2020;
+    --text-light: #fff;
+    --text-muted: rgba(255,255,255,0.72);
+  }
+
+  body {
+    background: var(--bg);
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(188,143,143,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 60% at 80% 80%, rgba(188,143,143,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,220,235,0.3) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.18;
+    margin-bottom: 14px;
+  }
+
+  .header h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .header-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 1rem;
+    color: #8a5f5f;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    margin: 28px 0;
+  }
+  .divider span {
+    width: 48px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent));
+  }
+  .divider span:last-child {
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .divider::before {
+    content: '✦';
+    color: var(--accent);
+    font-size: 0.75rem;
+  }
+
+  .input-panel {
+    background: var(--input-bg);
+    border-radius: 20px;
+    padding: 36px 36px 32px;
+    border: 1px solid rgba(188,143,143,0.25);
+    box-shadow: 0 8px 40px rgba(80,20,30,0.18);
+  }
+
+  .input-panel label {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .input-row input[type="text"] {
+    flex: 1;
+    min-width: 200px;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(188,143,143,0.4);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.97rem;
+    color: var(--text-light);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .input-row input[type="text"]::placeholder { color: rgba(255,255,255,0.38); }
+  .input-row input[type="text"]:focus {
+    border-color: var(--accent);
+    background: rgba(255,255,255,0.15);
+  }
+
+  .theme-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .theme-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    align-self: center;
+    margin-right: 4px;
+  }
+
+  .pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(188,143,143,0.35);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.72);
+    cursor: pointer;
+    transition: all 0.18s;
+    user-select: none;
+  }
+
+  .pill:hover, .pill.active {
+    background: rgba(188,143,143,0.35);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .color-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-dots {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .pill-dots span {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: block;
+    border: 1px solid rgba(255,255,255,0.25);
+    flex-shrink: 0;
+  }
+
+  .btn-primary {
+    background: var(--btn);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.12s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-primary:hover:not(:disabled) { background: var(--btn-hover); transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-back {
+    background: transparent;
+    border: 1px solid rgba(139,105,105,0.5);
+    border-radius: 10px;
+    color: var(--btn);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.18s;
+    margin-bottom: 32px;
+  }
+
+  .btn-back:hover { background: rgba(139,105,105,0.08); border-color: var(--btn); }
+
+  .loader {
+    text-align: center;
+    padding: 64px 0;
+    display: none;
+  }
+
+  .loader-ring {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 3px solid rgba(188,143,143,0.2);
+    border-top-color: var(--accent);
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loader-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    color: #8a5f5f;
+    letter-spacing: 0.06em;
+  }
+
+  .error-box {
+    background: rgba(180,60,60,0.12);
+    border: 1px solid rgba(180,60,60,0.3);
+    border-radius: 12px;
+    padding: 18px 22px;
+    color: #9b3a3a;
+    font-size: 0.9rem;
+    margin-top: 20px;
+    display: none;
+  }
+
+  .results-section { display: none; }
+  .results-section.visible { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .results-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+  }
+
+  .results-header p { color: #8a5f5f; font-size: 0.9rem; }
+
+  .board-card {
+    background: var(--card-bg);
+    border-radius: 22px;
+    border: 1px solid rgba(188,143,143,0.22);
+    box-shadow: 0 6px 32px rgba(139,105,105,0.10);
+    margin-bottom: 32px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(24px);
+    animation: fadeUp 0.55s ease forwards;
+    backdrop-filter: blur(6px);
+  }
+
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+  .card-header {
+    background: linear-gradient(135deg, var(--accent) 0%, #a07070 100%);
+    padding: 24px 30px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .card-icon { font-size: 1.8rem; flex-shrink: 0; }
+
+  .card-title-block h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.22rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+
+  .card-title-block .card-subtitle {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.75);
+    font-weight: 300;
+  }
+
+  .card-body { padding: 28px 30px; }
+
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .palette-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 68px;
+  }
+
+  .swatch-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.12);
+    transition: transform 0.15s;
+    cursor: pointer;
+  }
+
+  .swatch-circle:hover { transform: scale(1.1); }
+  .swatch-name { font-size: 0.7rem; color: #7a5f5f; text-align: center; line-height: 1.2; }
+  .swatch-hex { font-size: 0.65rem; color: #a08080; font-family: monospace; }
+
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+
+  .tag {
+    background: rgba(188,143,143,0.14);
+    border: 1px solid rgba(188,143,143,0.3);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.8rem;
+    color: #7a4f4f;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 560px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .input-panel { padding: 24px 20px; }
+    .card-body { padding: 20px; }
+    .card-header { padding: 18px 20px; }
+  }
+
+  .mini-section {
+    background: rgba(255,240,245,0.6);
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid rgba(188,143,143,0.15);
+  }
+
+  .mini-section ul { list-style: none; padding: 0; }
+
+  .mini-section ul li {
+    font-size: 0.86rem;
+    color: #5a3a3a;
+    padding: 3px 0;
+    line-height: 1.4;
+  }
+
+  .mini-section ul li::before { content: '› '; color: var(--accent); font-weight: 500; }
+
+  .beschreibung-text {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: #5a3a3a;
+    margin-bottom: 24px;
+    padding: 16px;
+    background: rgba(255,240,245,0.5);
+    border-radius: 12px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .prop-item {
+    background: rgba(139,105,105,0.10);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    color: #6a4444;
+    border: 1px solid rgba(139,105,105,0.18);
+  }
+
+  .site-footer {
+    text-align: center;
+    margin-top: 64px;
+    padding: 32px 24px;
+    border-top: 1px solid rgba(188,143,143,0.2);
+  }
+
+  .site-footer p {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: #8a5f5f;
+    line-height: 1.7;
+  }
+
+  .site-footer a {
+    color: var(--btn);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(139,105,105,0.35);
+    transition: color 0.18s, border-color 0.18s;
+  }
+
+  .site-footer a:hover {
+    color: var(--btn-hover);
+    border-color: var(--btn-hover);
+  }
+
+  .footer-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .footer-divider span {
+    width: 36px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(188,143,143,0.5));
+  }
+  .footer-divider span:last-child {
+    background: linear-gradient(90deg, rgba(188,143,143,0.5), transparent);
+  }
+  .footer-divider::before {
+    content: '✦';
+    color: var(--accent);
+    font-size: 0.65rem;
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="header">
+    <div class="header-eyebrow">Fotoatelier JuLi · Kreativ-Tool</div>
+    <h1>Mood Board<br><em>Generator</em></h1>
+    <div class="divider"><span></span><span></span></div>
+    <p class="header-sub">Aus wenigen Stichworten entstehen vollständige Mood Boards für dein Shooting.</p>
+  </div>
+
+  <div class="input-panel" id="inputPanel">
+    <label>Stichwörter oder Inspiration</label>
+    <div class="input-row">
+      <input type="text" id="promptInput"
+        placeholder="z.B. Boho, Wildblumen, sanftes Licht, Salbeigrün …"
+        maxlength="300">
+      <button class="btn-primary" id="generateBtn" onclick="generate()">Erstellen ✦</button>
+    </div>
+
+    <div class="theme-row">
+      <span class="theme-label">Thema:</span>
+      <span class="pill" onclick="togglePill(this, 'Schwangerschafts-Shooting')">Schwangerschafts-Shooting</span>
+      <span class="pill" onclick="togglePill(this, 'Newborn-Shooting')">Newborn-Shooting</span>
+      <span class="pill" onclick="togglePill(this, 'Business-Shooting')">Business-Shooting</span>
+    </div>
+
+    <div class="theme-row" style="margin-top:16px">
+      <span class="theme-label">Farben:</span>
+      <span class="pill color-pill" onclick="togglePill(this, 'Farbwelt: Nude & Creme – warme Beige-, Sand- und Elfenbeintöne')">
+        <span class="pill-dots"><span style="background:#e8d5c4"></span><span style="background:#c9a98a"></span></span>Nude & Creme
+      </span>
+      <span class="pill color-pill" onclick="togglePill(this, 'Farbwelt: Salbei & Eukalyptus – gedämpfte Grüntöne, natürlich und beruhigend')">
+        <span class="pill-dots"><span style="background:#a8c5a0"></span><span style="background:#7ba876"></span></span>Salbei & Eukalyptus
+      </span>
+      <span class="pill color-pill" onclick="togglePill(this, 'Farbwelt: Dusty Rose & Mauve – pudrige Rosatöne, romantisch und zart')">
+        <span class="pill-dots"><span style="background:#e8b4b8"></span><span style="background:#c48a8e"></span></span>Dusty Rose
+      </span>
+      <span class="pill color-pill" onclick="togglePill(this, 'Farbwelt: Himmelblau & Perle – sanfte Blau- und Perlmutttöne, luftig und ruhig')">
+        <span class="pill-dots"><span style="background:#b8d4e8"></span><span style="background:#8ab0c8"></span></span>Himmelblau & Perle
+      </span>
+      <span class="pill color-pill" onclick="togglePill(this, 'Farbwelt: Terrakotta & Rost – warme Erdtöne, mutig und gemütlich')">
+        <span class="pill-dots"><span style="background:#c4785a"></span><span style="background:#a05c40"></span></span>Terrakotta
+      </span>
+      <span class="pill color-pill" onclick="togglePill(this, 'Farbwelt: Lavendel & Flieder – zarte Lilatöne, verträumt und weich')">
+        <span class="pill-dots"><span style="background:#c4a8d4"></span><span style="background:#a888c0"></span></span>Lavendel & Flieder
+      </span>
+      <span class="pill color-pill" onclick="togglePill(this, 'Farbwelt: Monochrom Weiß & Grau – rein, minimalistisch und zeitlos')">
+        <span class="pill-dots"><span style="background:#e8e8e8"></span><span style="background:#a8a8a8"></span></span>Weiß & Grau
+      </span>
+      <span class="pill color-pill" onclick="togglePill(this, 'Farbwelt: Gold & Champagner – festlich, edel und warm schimmernd')">
+        <span class="pill-dots"><span style="background:#d4b896"></span><span style="background:#c0a070"></span></span>Gold & Champagner
+      </span>
+    </div>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="loader" id="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-text" id="loaderText">Mood Boards werden gestaltet …</div>
+  </div>
+
+  <div class="results-section" id="resultsSection">
+    <div class="results-header">
+      <h2>Deine Mood Boards</h2>
+      <p>Klick auf ein Farbfeld für den Hex-Code</p>
+    </div>
+    <button class="btn-back" onclick="reset()">← Zurück</button>
+    <div id="cardsContainer"></div>
+    <button class="btn-back" onclick="reset()">← Neue Suche</button>
+  </div>
+
+</div>
+
+<script>
+  let selectedPills = [];
+
+  function togglePill(el, val) {
+    el.classList.toggle('active');
+    if (selectedPills.includes(val)) {
+      selectedPills = selectedPills.filter(v => v !== val);
+    } else {
+      selectedPills.push(val);
+    }
+  }
+
+  document.getElementById('promptInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') generate();
+  });
+
+  function reset() {
+    document.getElementById('resultsSection').classList.remove('visible');
+    document.getElementById('inputPanel').style.display = '';
+    document.getElementById('errorBox').style.display = 'none';
+    document.getElementById('cardsContainer').innerHTML = '';
+  }
+
+  function showLoader(text) {
+    document.getElementById('loader').style.display = 'block';
+    document.getElementById('loaderText').textContent = text;
+  }
+
+  function hideLoader() {
+    document.getElementById('loader').style.display = 'none';
+  }
+
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    box.textContent = msg;
+    box.style.display = 'block';
+  }
+
+  async function generate() {
+    const input = document.getElementById('promptInput').value.trim();
+    const themes = selectedPills.join(', ');
+    if (!input && !themes) {
+      showError('Bitte gib mindestens ein Stichwort ein oder wähle ein Thema aus.');
+      return;
+    }
+
+    document.getElementById('errorBox').style.display = 'none';
+    document.getElementById('inputPanel').style.display = 'none';
+    document.getElementById('resultsSection').classList.remove('visible');
+
+    let userPrompt = '';
+    if (themes) userPrompt += `Thema: ${themes}. `;
+    if (input) userPrompt += `Inspiration/Stichwörter: ${input}.`;
+    userPrompt += ' Erstelle 3 harmonische, unterschiedliche Mood Board Konzepte.';
+
+    const systemPrompt = `Du bist ein kreativer Moodboard-Spezialist für Fotografie-Shootings.
+Antworte NUR mit einem validen JSON-Array. Kein Markdown, keine Backticks, kein erklärender Text davor oder danach.
+Erstelle genau 3 Mood Board Konzepte als JSON-Array mit folgenden Feldern:
+[
+  {
+    "titel": "Name des Mood Boards",
+    "icon": "passendes Emoji",
+    "untertitel": "kurzer poetischer Untertitel",
+    "beschreibung": "2-3 Sätze die das Gesamtgefühl beschreiben",
+    "farbpalette": [
+      {"name": "Farbname", "hex": "#HEXCODE"},
+      {"name": "Farbname", "hex": "#HEXCODE"},
+      {"name": "Farbname", "hex": "#HEXCODE"},
+      {"name": "Farbname", "hex": "#HEXCODE"},
+      {"name": "Farbname", "hex": "#HEXCODE"}
+    ],
+    "stimmungsworte": ["Wort1","Wort2","Wort3","Wort4","Wort5","Wort6"],
+    "texturen": ["Textur1","Textur2","Textur3","Textur4"],
+    "dekoration": ["Deko1","Deko2","Deko3","Deko4","Deko5"],
+    "fotografie_tipps": ["Tipp1","Tipp2","Tipp3"],
+    "requisiten": ["Prop1","Prop2","Prop3","Prop4","Prop5","Prop6"]
+  }
+]
+Alle Hex-Codes müssen valide 6-stellige Hex-Farben sein. Die Farben sollen harmonisch aufeinander abgestimmt sein.`;
+
+    const maxRetries = 3;
+    let lastError = null;
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        showLoader(attempt === 1
+          ? 'Mood Boards werden gestaltet …'
+          : `Versuch ${attempt}/${maxRetries} …`);
+
+        const res = await fetch('/api/claude', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system: systemPrompt,
+            messages: [{ role: 'user', content: userPrompt }]
+          })
+        });
+
+        if (res.status === 503 || res.status === 529) {
+          lastError = { retryable: true };
+          if (attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, 2500));
+            continue;
+          }
+          throw { retryable: false, message: 'API überlastet. Bitte in ein paar Sekunden erneut versuchen.' };
+        }
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw { retryable: false, message: err?.error || `Fehler ${res.status}` };
+        }
+
+        const data = await res.json();
+        hideLoader();
+
+        const raw = data?.content?.[0]?.text || '';
+        const match = raw.match(/\[[\s\S]*\]/);
+        if (!match) throw { retryable: false, message: 'Kein gültiges JSON in der Antwort.' };
+
+        const boards = JSON.parse(match[0]);
+        renderBoards(boards);
+        return;
+
+      } catch (err) {
+        lastError = err;
+        if (err.retryable && attempt < maxRetries) {
+          await new Promise(r => setTimeout(r, 2500));
+          continue;
+        }
+        break;
+      }
+    }
+
+    hideLoader();
+    document.getElementById('inputPanel').style.display = '';
+    showError('Fehler: ' + (lastError?.message || 'Unbekannter Fehler. Bitte erneut versuchen.'));
+  }
+
+  function hexToRgb(hex) {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return {r,g,b};
+  }
+
+  function copyHex(hex) {
+    navigator.clipboard?.writeText(hex).catch(()=>{});
+  }
+
+  function renderBoards(boards) {
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = '';
+
+    boards.forEach((board, i) => {
+      const card = document.createElement('div');
+      card.className = 'board-card';
+      card.style.animationDelay = `${i * 0.15}s`;
+
+      const paletteHTML = (board.farbpalette || []).map(c => {
+        const hex = c.hex || '#cccccc';
+        return `<div class="swatch">
+          <div class="swatch-circle" style="background:${hex}" title="${hex}" onclick="copyHex('${hex}')"></div>
+          <div class="swatch-name">${c.name}</div>
+          <div class="swatch-hex">${hex}</div>
+        </div>`;
+      }).join('');
+
+      const tagsHTML = (board.stimmungsworte || []).map(w => `<span class="tag">${w}</span>`).join('');
+      const texturenHTML = (board.texturen || []).map(t => `<li>${t}</li>`).join('');
+      const dekoHTML = (board.dekoration || []).map(d => `<li>${d}</li>`).join('');
+      const tippHTML = (board.fotografie_tipps || []).map(t => `<li>${t}</li>`).join('');
+      const reqHTML = (board.requisiten || []).map(r => `<span class="prop-item">${r}</span>`).join('');
+
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="card-icon">${board.icon || '✦'}</div>
+          <div class="card-title-block">
+            <h3>${board.titel}</h3>
+            <div class="card-subtitle">${board.untertitel || ''}</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="beschreibung-text">${board.beschreibung}</p>
+          <div class="section-label">Farbpalette</div>
+          <div class="palette-row">${paletteHTML}</div>
+          <div class="section-label">Stimmung</div>
+          <div class="tag-cloud" style="margin-bottom:24px">${tagsHTML}</div>
+          <div class="card-grid">
+            <div class="mini-section">
+              <div class="section-label">Texturen &amp; Materialien</div>
+              <ul>${texturenHTML}</ul>
+            </div>
+            <div class="mini-section">
+              <div class="section-label">Dekoration</div>
+              <ul>${dekoHTML}</ul>
+            </div>
+          </div>
+          <div class="card-grid">
+            <div class="mini-section">
+              <div class="section-label">Fotografie-Tipps</div>
+              <ul>${tippHTML}</ul>
+            </div>
+            <div class="mini-section">
+              <div class="section-label">Requisiten &amp; Props</div>
+              <div class="tag-cloud" style="margin-top:4px">${reqHTML}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(card);
+    });
+
+    document.getElementById('resultsSection').classList.add('visible');
+  }
+</script>
+
+<footer class="site-footer">
+  <div class="footer-divider"><span></span><span></span></div>
+  <p>Wenn dich mehr zum Thema Fotografie und KI interessiert,<br>schau auf jeden Fall in meinem <a href="https://alfima.com/FotoatelierJuLi/p/shop" target="_blank" rel="noopener">Shop vorbei</a>.</p>
+</footer>
+
+</div>
+</body>
+</html>
